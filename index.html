@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #fff;
+    --surface-raised: #fff;
+    --border: #ebe9e3;
+    --text: #1a1a1a;
+    --text-dim: #6b7280;
+    --accent: #2d5a35;
+    --accent-light: #f0f7f1;
+    --accent-dim: #f0f7f1;
+    --red: #dc2626;
+    --red-dim: #fef2f2;
+    --green: #2d5a35;
+    --green-dim: #f0f7f1;
+    --blue: #2563eb;
+    --blue-dim: #eff6ff;
+    --yellow: #f59e0b;
+    --cook: #dc2626;
+    --service: #2563eb;
+    --counter: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    /* Custom scrollbar for Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: #e5e7eb var(--bg);
+  }
+
+  /* Custom scrollbar for Chrome/Safari/Edge */
+  html::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 4px;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: #d1d5db;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 24px 28px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .month-nav .month-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    min-width: 160px;
+    text-align: center;
+  }
+
+  .nav-btn {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 72px);
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel-left { border-right: none !important; border-bottom: 1px solid var(--border); }
+  }
+
+  /* ── LEFT PANEL: EMPLOYEES ── */
+  .panel-left {
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    overflow-y: auto;
+    max-height: calc(100vh - 72px);
+  }
+
+  .panel-left h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+
+  .add-emp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .add-emp-form .row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .add-emp-form input, .add-emp-form select {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .add-emp-form input:focus, .add-emp-form select:focus { border-color: var(--accent); }
+
+  .add-emp-form input[type="number"] { width: 60px; flex: 0 0 60px; }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #24502e; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+  .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); }
+
+  .emp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .emp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s;
+  }
+
+  .emp-card:hover { border-color: #d1d5db; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+
+  .emp-role-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .emp-info { flex: 1; min-width: 0; }
+  .emp-name { font-weight: 600; font-size: 0.88rem; }
+  .emp-meta { font-size: 0.72rem; color: var(--text-dim); }
+
+  .emp-shifts-input {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px;
+    padding: 4px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    text-align: center;
+    outline: none;
+  }
+
+  .emp-shifts-input:focus { border-color: var(--accent); }
+
+  .emp-remove {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+
+  .emp-remove:hover { color: var(--red); }
+
+  .emp-assigned {
+    font-size: 0.7rem;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .emp-over { color: var(--red); }
+
+  /* ── RIGHT PANEL: CALENDAR ── */
+  .panel-right {
+    padding: 20px 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 72px);
+    /* Hide scrollbar */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .panel-right::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+  }
+
+  .calendar-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .calendar-actions .legend {
+    margin-left: auto;
+    display: flex;
+    gap: 14px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .cal-header {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 6px;
+  }
+
+  .cal-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    min-height: 110px;
+    transition: border-color 0.2s;
+  }
+
+  .cal-day:hover { border-color: #d1d5db; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+
+  .cal-day.empty {
+    background: transparent;
+    border: 1px solid transparent;
+    min-height: 0;
+  }
+
+  .cal-day-num {
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-dim);
+  }
+
+  .cal-day.today .cal-day-num {
+    color: var(--accent);
+  }
+
+  .shift-section {
+    margin-bottom: 4px;
+  }
+
+  .shift-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+
+  .shift-chip {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 1px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .shift-chip:hover { opacity: 0.7; }
+
+  .shift-chip .remove-x {
+    margin-left: auto;
+    font-size: 0.65rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .shift-chip:hover .remove-x { opacity: 1; }
+
+  .chip-cook { background: #fef2f2; color: var(--cook); border: 1px solid #fecaca; }
+  .chip-service { background: #eff6ff; color: var(--service); border: 1px solid #bfdbfe; }
+  .chip-counter { background: #fef3c7; color: var(--counter); border: 1px solid #fde68a; }
+  .chip-extra { background: #f5f3ff; color: #7c3aed; border: 1px dashed #c4b5fd; }
+
+  .shift-empty {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    font-style: italic;
+    opacity: 0.5;
+  }
+
+  .warning-icon {
+    font-size: 0.7rem;
+    color: var(--red);
+    margin-left: 2px;
+  }
+
+  /* ── BLOCKED DAYS MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 420px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .modal h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+
+  .modal .blocked-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .blocked-day-btn {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 4px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .blocked-day-btn:hover { border-color: var(--accent); }
+
+  .blocked-day-btn.blocked {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* ── MSG ── */
+  .msg {
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .msg.error { display: block; background: var(--red-dim); color: var(--red); border: 1px solid #fecaca; }
+  .msg.success { display: block; background: var(--green-dim); color: var(--green); border: 1px solid #bbf7d0; }
+  .msg.info { display: block; background: var(--blue-dim); color: var(--blue); border: 1px solid #bfdbfe; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Shift Planner</h1>
+  <div class="month-nav">
+    <button class="nav-btn" id="prevMonth">&#8249;</button>
+    <span class="month-label" id="monthLabel"></span>
+    <button class="nav-btn" id="nextMonth">&#8250;</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT: EMPLOYEES -->
+  <div class="panel-left">
+    <h2>Employees</h2>
+
+    <div class="add-emp-form">
+      <div class="row">
+        <input type="text" id="empName" placeholder="Name">
+        <select id="empRole">
+          <option value="cook">Cook</option>
+          <option value="service">Service</option>
+          <option value="counter">Counter</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="number" id="empShifts" min="1" max="31" value="10" title="Shifts per month">
+        <span style="font-size:0.75rem;color:var(--text-dim);align-self:center;white-space:nowrap">shifts/mo</span>
+        <button class="btn btn-sm" id="btnAddEmp">Add</button>
+      </div>
+    </div>
+
+    <div class="emp-list" id="empList"></div>
+  </div>
+
+  <!-- RIGHT: CALENDAR -->
+  <div class="panel-right">
+    <div class="calendar-actions">
+      <button class="btn" id="btnAutoSchedule">Auto-Schedule</button>
+      <button class="btn btn-outline" id="btnAddextra">+ Extra</button>
+      <button class="btn btn-outline" id="btnClearSchedule">Clear Month</button>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--cook)"></span>Cook</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--service)"></span>Service</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--counter)"></span>Counter</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span>Extra</span>
+      </div>
+    </div>
+    <div id="calendarMsg" class="msg"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- BLOCKED DAYS MODAL -->
+<div class="modal-overlay" id="blockedModal">
+  <div class="modal">
+    <h3 id="blockedModalTitle">Blocked Days</h3>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:12px">Click days to toggle unavailability.</p>
+    <div class="blocked-grid" id="blockedGrid"></div>
+    <div class="modal-actions">
+      <button class="btn" id="blockedModalClose">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- extra MODAL -->
+<div class="modal-overlay" id="extraModal">
+  <div class="modal">
+    <h3>Add extra</h3>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:12px">Pick a date and employee for an ad-hoc evening helper shift.</p>
+    <div class="form-row" style="margin-bottom:10px">
+      <label style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);font-weight:600;margin-bottom:4px;display:block">Date</label>
+      <select id="extraDate" style="background:var(--surface-raised);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:6px;font-family:inherit;font-size:0.82rem;width:100%;outline:none"></select>
+    </div>
+    <div class="form-row" style="margin-bottom:16px">
+      <label style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);font-weight:600;margin-bottom:4px;display:block">Employee</label>
+      <select id="extraEmp" style="background:var(--surface-raised);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:6px;font-family:inherit;font-size:0.82rem;width:100%;outline:none"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="extraCancel">Cancel</button>
+      <button class="btn" id="extraConfirm">Add extra</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let currentYear, currentMonth; // 0-indexed month
+let employees = [];  // { id, name, role, shiftsPerMonth, blockedDays: [dayNum...] }
+let schedule = {};   // { "YYYY-MM-DD": { day: [{empId, role}], evening: [{empId, role}], extra: [{empId}] } }
+let empNextId = 1;
+
+const ROLES = { cook: "Cook", service: "Service", counter: "Counter" };
+const ROLE_COLORS = { cook: "cook", service: "service", counter: "counter" };
+const WEEKDAYS = ["Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// ── STORAGE ──
+function storageKeyEmp() { return "sp_employees"; }
+function storageKeySch(y, m) { return `sp_schedule_${y}-${String(m+1).padStart(2,"0")}`; }
+
+function saveEmployees() {
+  localStorage.setItem(storageKeyEmp(), JSON.stringify({ empNextId, employees }));
+}
+
+function loadEmployees() {
+  const raw = localStorage.getItem(storageKeyEmp());
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      employees = d.employees || [];
+      empNextId = d.empNextId || 1;
+    } catch { employees = []; empNextId = 1; }
+  }
+}
+
+function saveSchedule() {
+  localStorage.setItem(storageKeySch(currentYear, currentMonth), JSON.stringify(schedule));
+}
+
+function loadSchedule() {
+  const raw = localStorage.getItem(storageKeySch(currentYear, currentMonth));
+  if (raw) {
+    try { schedule = JSON.parse(raw) || {}; } catch { schedule = {}; }
+  } else {
+    schedule = {};
+  }
+}
+
+// ── DATE HELPERS ──
+function getOpenDays(year, month) {
+  // Returns array of day numbers (1-based) that are Tue-Sat
+  const days = [];
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = new Date(year, month, d).getDay(); // 0=Sun,1=Mon
+    if (dow >= 2 && dow <= 6) days.push(d);
+  }
+  return days;
+}
+
+function dateStr(year, month, day) {
+  return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
+function getDow(year, month, day) {
+  return new Date(year, month, day).getDay();
+}
+
+// ── EMPLOYEE PANEL ──
+function renderEmployees() {
+  const list = document.getElementById("empList");
+  list.innerHTML = "";
+
+  employees.forEach(emp => {
+    const assigned = countAssigned(emp.id);
+    const isOver = assigned > emp.shiftsPerMonth;
+    const card = document.createElement("div");
+    card.className = "emp-card";
+    card.innerHTML = `
+      <span class="emp-role-dot" style="background:var(--${ROLE_COLORS[emp.role]})"></span>
+      <div class="emp-info">
+        <div class="emp-name">${esc(emp.name)}</div>
+        <div class="emp-meta">${ROLES[emp.role]} · <span class="emp-assigned ${isOver ? 'emp-over' : ''}">${assigned}/${emp.shiftsPerMonth}</span> shifts
+          · <a href="#" class="blocked-link" style="color:var(--text-dim);font-size:0.72rem" data-emp-id="${emp.id}">${emp.blockedDays.length} blocked</a>
+        </div>
+      </div>
+      <input type="number" class="emp-shifts-input" value="${emp.shiftsPerMonth}" min="0" max="31" data-emp-id="${emp.id}" title="Shifts per month">
+      <button class="emp-remove" data-emp-id="${emp.id}" title="Remove">&times;</button>
+    `;
+    list.appendChild(card);
+  });
+
+  // Event delegation
+  list.querySelectorAll(".emp-remove").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = parseInt(btn.dataset.empId);
+      employees = employees.filter(e => e.id !== id);
+      // Remove from schedule
+      for (const key in schedule) {
+        const s = schedule[key];
+        if (s.day) s.day = s.day.filter(a => a.empId !== id);
+        if (s.evening) s.evening = s.evening.filter(a => a.empId !== id);
+      }
+      saveEmployees(); saveSchedule(); renderAll();
+    });
+  });
+
+  list.querySelectorAll(".emp-shifts-input").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const id = parseInt(inp.dataset.empId);
+      const emp = employees.find(e => e.id === id);
+      if (emp) { emp.shiftsPerMonth = Math.max(0, parseInt(inp.value) || 0); saveEmployees(); renderEmployees(); }
+    });
+  });
+
+  list.querySelectorAll(".blocked-link").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      openBlockedModal(parseInt(link.dataset.empId));
+    });
+  });
+}
+
+function countAssigned(empId) {
+  let count = 0;
+  for (const key in schedule) {
+    const s = schedule[key];
+    if (s.day) count += s.day.filter(a => a.empId === empId).length;
+    if (s.evening) count += s.evening.filter(a => a.empId === empId).length;
+    if (s.extra) count += s.extra.filter(a => a.empId === empId).length;
+  }
+  return count;
+}
+
+// ── BLOCKED DAYS MODAL ──
+function openBlockedModal(empId) {
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  const modal = document.getElementById("blockedModal");
+  document.getElementById("blockedModalTitle").textContent = `${emp.name} — Blocked Days`;
+
+  const grid = document.getElementById("blockedGrid");
+  const openDays = getOpenDays(currentYear, currentMonth);
+  grid.innerHTML = "";
+
+  openDays.forEach(day => {
+    const btn = document.createElement("button");
+    btn.className = "blocked-day-btn" + (emp.blockedDays.includes(day) ? " blocked" : "");
+    const dow = getDow(currentYear, currentMonth, day);
+    const dowName = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dow];
+    btn.textContent = `${dowName} ${day}`;
+    btn.addEventListener("click", () => {
+      const idx = emp.blockedDays.indexOf(day);
+      if (idx >= 0) emp.blockedDays.splice(idx, 1);
+      else emp.blockedDays.push(day);
+      btn.classList.toggle("blocked");
+      saveEmployees();
+    });
+    grid.appendChild(btn);
+  });
+
+  modal.classList.add("open");
+  document.getElementById("blockedModalClose").onclick = () => {
+    modal.classList.remove("open");
+    renderAll();
+  };
+}
+
+// ── CALENDAR ──
+function renderCalendar() {
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+
+  // Headers
+  WEEKDAYS.forEach(d => {
+    const h = document.createElement("div");
+    h.className = "cal-header";
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const openDays = getOpenDays(currentYear, currentMonth);
+  if (openDays.length === 0) return;
+
+  // Find what weekday the first open day falls on (Tue=0..Sat=4 in our grid)
+  const firstDow = getDow(currentYear, currentMonth, openDays[0]); // 2=Tue
+  const gridOffset = firstDow - 2; // offset in our 5-col grid
+
+  // Add empty cells for offset
+  for (let i = 0; i < gridOffset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "cal-day empty";
+    grid.appendChild(empty);
+  }
+
+  const today = new Date();
+  const todayStr2 = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+
+  let prevWeek = -1;
+  openDays.forEach(day => {
+    const dow = getDow(currentYear, currentMonth, day);
+    const weekNum = Math.floor((day + getDow(currentYear, currentMonth, 1) - 1) / 7);
+
+    // If there's a gap (Mon/Sun skip), fill empties for missing Tue-Sat
+    // Actually we just need to track column position
+    if (prevWeek >= 0 && dow === 2 && prevWeek === weekNum - 1) {
+      // nothing, it's the next row starting at Tue
+    }
+
+    const ds = dateStr(currentYear, currentMonth, day);
+    const isToday = ds === todayStr2;
+    const cell = document.createElement("div");
+    cell.className = "cal-day" + (isToday ? " today" : "");
+
+    const daySchedule = schedule[ds] || { day: [], evening: [] };
+
+    // Day shift (counter only, 12-17)
+    let dayHTML = '<div class="shift-section"><div class="shift-label">Day 12–17</div>';
+    if (daySchedule.day && daySchedule.day.length > 0) {
+      daySchedule.day.forEach(a => {
+        const emp = employees.find(e => e.id === a.empId);
+        const name = emp ? esc(emp.name) : "?";
+        dayHTML += `<div class="shift-chip chip-${a.role}" data-date="${ds}" data-shift="day" data-emp="${a.empId}">${name} <span class="remove-x">&times;</span></div>`;
+      });
+    } else {
+      dayHTML += '<div class="shift-empty">—</div>';
+    }
+    dayHTML += '</div>';
+
+    // Evening shift (cook + service + counter, 17-00)
+    let eveHTML = '<div class="shift-section"><div class="shift-label">Eve 17–00</div>';
+    if (daySchedule.evening && daySchedule.evening.length > 0) {
+      daySchedule.evening.forEach(a => {
+        const emp = employees.find(e => e.id === a.empId);
+        const name = emp ? esc(emp.name) : "?";
+        eveHTML += `<div class="shift-chip chip-${a.role}" data-date="${ds}" data-shift="evening" data-emp="${a.empId}">${name} <span class="remove-x">&times;</span></div>`;
+      });
+    } else {
+      eveHTML += '<div class="shift-empty">—</div>';
+    }
+
+    // Warnings for missing roles
+    const missingDay = !daySchedule.day || !daySchedule.day.some(a => a.role === "counter");
+    const missingEveCook = !daySchedule.evening || !daySchedule.evening.some(a => a.role === "cook");
+    const missingEveSvc = !daySchedule.evening || !daySchedule.evening.some(a => a.role === "service");
+    const missingEveCtr = !daySchedule.evening || !daySchedule.evening.some(a => a.role === "counter");
+    let warnings = "";
+    // Only show warnings if schedule has been attempted (at least one assignment exists this month)
+    const hasAnySchedule = Object.keys(schedule).length > 0;
+    if (hasAnySchedule) {
+      if (missingDay) warnings += '<span class="warning-icon" title="No counter for day shift">⚠</span> ';
+      if (missingEveCook) warnings += '<span class="warning-icon" title="No cook for evening">⚠</span> ';
+      if (missingEveSvc) warnings += '<span class="warning-icon" title="No service for evening">⚠</span> ';
+      if (missingEveCtr) warnings += '<span class="warning-icon" title="No counter for evening">⚠</span> ';
+    }
+
+    eveHTML += '</div>';
+
+    // extra section
+    let sprHTML = '';
+    if (daySchedule.extra && daySchedule.extra.length > 0) {
+      sprHTML = '<div class="shift-section"><div class="shift-label">extra</div>';
+      daySchedule.extra.forEach(a => {
+        const emp = employees.find(e => e.id === a.empId);
+        const name = emp ? esc(emp.name) : "?";
+        sprHTML += `<div class="shift-chip chip-extra" data-date="${ds}" data-shift="extra" data-emp="${a.empId}">${name} <span class="remove-x">&times;</span></div>`;
+      });
+      sprHTML += '</div>';
+    }
+
+    cell.innerHTML = `
+      <div class="cal-day-num">${day} ${warnings}</div>
+      ${dayHTML}
+      ${eveHTML}
+      ${sprHTML}
+    `;
+
+    grid.appendChild(cell);
+    prevWeek = weekNum;
+  });
+
+  // Click to remove assignment
+  grid.querySelectorAll(".shift-chip[data-emp]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const ds = chip.dataset.date;
+      const shift = chip.dataset.shift;
+      const empId = parseInt(chip.dataset.emp);
+      if (schedule[ds] && schedule[ds][shift]) {
+        schedule[ds][shift] = schedule[ds][shift].filter(a => a.empId !== empId);
+        saveSchedule();
+        renderAll();
+      }
+    });
+  });
+}
+
+// ── AUTO-SCHEDULE ──
+function autoSchedule() {
+  const openDays = getOpenDays(currentYear, currentMonth);
+  if (employees.length === 0) return showCalMsg("Add employees first.", "error");
+
+  const counters = employees.filter(e => e.role === "counter");
+  const cooks = employees.filter(e => e.role === "cook");
+  const servers = employees.filter(e => e.role === "service");
+
+  if (counters.length === 0) return showCalMsg("Need at least one counter employee.", "error");
+  if (cooks.length === 0) return showCalMsg("Need at least one cook employee.", "error");
+  if (servers.length === 0) return showCalMsg("Need at least one service employee.", "error");
+
+  // Reset schedule for this month, but preserve extras
+  const oldextras = {};
+  for (const key in schedule) {
+    if (schedule[key].extra && schedule[key].extra.length > 0) {
+      oldextras[key] = schedule[key].extra;
+    }
+  }
+  schedule = {};
+
+  // Track how many shifts each emp has been assigned
+  const assigned = {};
+  employees.forEach(e => { assigned[e.id] = 0; });
+
+  // For each day, assign shifts
+  // We do two passes: first assign, then try to balance
+
+  openDays.forEach(day => {
+    const ds = dateStr(currentYear, currentMonth, day);
+    schedule[ds] = { day: [], evening: [], extra: oldextras[ds] || [] };
+
+    // Helper: pick best candidate from pool
+    function pick(pool, shiftType) {
+      const available = pool.filter(e =>
+        !e.blockedDays.includes(day) &&
+        assigned[e.id] < e.shiftsPerMonth &&
+        // Not already assigned this day
+        !schedule[ds].day.some(a => a.empId === e.id) &&
+        !schedule[ds].evening.some(a => a.empId === e.id)
+      );
+
+      if (available.length === 0) {
+        // Fallback: allow over-assignment but still respect blocked days
+        const fallback = pool.filter(e =>
+          !e.blockedDays.includes(day) &&
+          !schedule[ds].day.some(a => a.empId === e.id) &&
+          !schedule[ds].evening.some(a => a.empId === e.id)
+        );
+        if (fallback.length === 0) return null;
+        // Pick whoever is least over their target
+        fallback.sort((a, b) => (assigned[a.id] - a.shiftsPerMonth) - (assigned[b.id] - b.shiftsPerMonth));
+        return fallback[0];
+      }
+
+      // Pick whoever has the most shifts remaining (% of target)
+      available.sort((a, b) => {
+        const remainA = a.shiftsPerMonth - assigned[a.id];
+        const remainB = b.shiftsPerMonth - assigned[b.id];
+        return remainB - remainA; // most remaining first
+      });
+
+      return available[0];
+    }
+
+    // DAY SHIFT: 1 counter
+    const dayCounter = pick(counters, "day");
+    if (dayCounter) {
+      schedule[ds].day.push({ empId: dayCounter.id, role: "counter" });
+      assigned[dayCounter.id]++;
+    }
+
+    // EVENING SHIFT: 1 cook, 1 service, 1 counter
+    const eveCook = pick(cooks, "evening");
+    if (eveCook) {
+      schedule[ds].evening.push({ empId: eveCook.id, role: "cook" });
+      assigned[eveCook.id]++;
+    }
+
+    const eveSvc = pick(servers, "evening");
+    if (eveSvc) {
+      schedule[ds].evening.push({ empId: eveSvc.id, role: "service" });
+      assigned[eveSvc.id]++;
+    }
+
+    const eveCtr = pick(counters, "evening");
+    if (eveCtr) {
+      schedule[ds].evening.push({ empId: eveCtr.id, role: "counter" });
+      assigned[eveCtr.id]++;
+    }
+  });
+
+  saveSchedule();
+  renderAll();
+
+  // Summary
+  let warnings = [];
+  employees.forEach(e => {
+    if (assigned[e.id] < e.shiftsPerMonth) {
+      warnings.push(`${e.name}: ${assigned[e.id]}/${e.shiftsPerMonth}`);
+    }
+  });
+
+  if (warnings.length > 0) {
+    showCalMsg(`Scheduled with gaps — some employees under target: ${warnings.join(", ")}`, "info");
+  } else {
+    showCalMsg("Schedule generated successfully.", "success");
+  }
+}
+
+// ── HELPERS ──
+function esc(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function showCalMsg(text, type) {
+  const el = document.getElementById("calendarMsg");
+  el.textContent = text;
+  el.className = "msg " + type;
+  if (type === "success") setTimeout(() => { el.className = "msg"; }, 4000);
+}
+
+function renderAll() {
+  renderEmployees();
+  renderCalendar();
+}
+
+// ── MONTH NAV ──
+function setMonth(y, m) {
+  if (m < 0) { y--; m = 11; }
+  if (m > 11) { y++; m = 0; }
+  currentYear = y;
+  currentMonth = m;
+  loadSchedule();
+
+  const label = new Date(y, m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  document.getElementById("monthLabel").textContent = label;
+
+  renderAll();
+}
+
+// ── INIT ──
+function init() {
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth();
+
+  loadEmployees();
+  setMonth(currentYear, currentMonth);
+
+  document.getElementById("prevMonth").addEventListener("click", () => setMonth(currentYear, currentMonth - 1));
+  document.getElementById("nextMonth").addEventListener("click", () => setMonth(currentYear, currentMonth + 1));
+
+  document.getElementById("btnAddEmp").addEventListener("click", () => {
+    const name = document.getElementById("empName").value.trim();
+    const role = document.getElementById("empRole").value;
+    const shifts = parseInt(document.getElementById("empShifts").value) || 10;
+
+    if (!name) return;
+
+    employees.push({ id: empNextId++, name, role, shiftsPerMonth: shifts, blockedDays: [] });
+    saveEmployees();
+    document.getElementById("empName").value = "";
+    renderAll();
+  });
+
+  document.getElementById("btnAutoSchedule").addEventListener("click", autoSchedule);
+
+  document.getElementById("btnClearSchedule").addEventListener("click", () => {
+    schedule = {};
+    saveSchedule();
+    showCalMsg("Schedule cleared.", "info");
+    renderAll();
+  });
+
+  // ── extra MODAL ──
+  document.getElementById("btnAddextra").addEventListener("click", () => {
+    if (employees.length === 0) return showCalMsg("Add employees first.", "error");
+
+    const modal = document.getElementById("extraModal");
+    const dateSel = document.getElementById("extraDate");
+    const empSel = document.getElementById("extraEmp");
+
+    // Populate dates
+    const openDays = getOpenDays(currentYear, currentMonth);
+    dateSel.innerHTML = "";
+    openDays.forEach(day => {
+      const dow = getDow(currentYear, currentMonth, day);
+      const dowName = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dow];
+      const opt = document.createElement("option");
+      opt.value = day;
+      opt.textContent = `${dowName} ${day}`;
+      dateSel.appendChild(opt);
+    });
+
+    // Populate employees
+    empSel.innerHTML = "";
+    employees.forEach(emp => {
+      const opt = document.createElement("option");
+      opt.value = emp.id;
+      opt.textContent = `${emp.name} (${ROLES[emp.role]})`;
+      empSel.appendChild(opt);
+    });
+
+    modal.classList.add("open");
+  });
+
+  document.getElementById("extraCancel").addEventListener("click", () => {
+    document.getElementById("extraModal").classList.remove("open");
+  });
+
+  document.getElementById("extraConfirm").addEventListener("click", () => {
+    const day = parseInt(document.getElementById("extraDate").value);
+    const empId = parseInt(document.getElementById("extraEmp").value);
+    const ds = dateStr(currentYear, currentMonth, day);
+
+    if (!schedule[ds]) schedule[ds] = { day: [], evening: [], extra: [] };
+    if (!schedule[ds].extra) schedule[ds].extra = [];
+
+    // Check if already a extra on that day
+    if (schedule[ds].extra.some(a => a.empId === empId)) {
+      showCalMsg("This employee is already a extra on that day.", "error");
+      return;
+    }
+
+    schedule[ds].extra.push({ empId });
+    saveSchedule();
+
+    document.getElementById("extraModal").classList.remove("open");
+
+    const emp = employees.find(e => e.id === empId);
+    const dowName = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][getDow(currentYear, currentMonth, day)];
+    showCalMsg(`Added ${emp ? emp.name : "?"} as extra on ${dowName} ${day}`, "success");
+    renderAll();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
